@@ -464,7 +464,7 @@ svg.fx circle,svg.fx rect{stroke:none}
    <div class="card">
     <h3>Your photo goal</h3>
     <ol class="jr"><li><b>April</b>12% · abs show</li><li><b>Next</b>Lean bulk · more muscle</li><li><b>Then</b>Short cut · about 8%</li></ol>
-    <p class="sm mut">The photo look is about 7–9% body fat with more muscle: a 1–2 year project.</p>
+    <p class="sm mut">The photo look is about 7–9% body fat with more muscle: a 1–2 year project. You start from a good base: InBody score 82.</p>
    </div>
   </section>
  </div></div>
@@ -613,7 +613,7 @@ svg.fx circle,svg.fx rect{stroke:none}
 </main>
 
 <div class="band foot"><div class="wrap">
- <p>Plan built from InBody results and an old workout schedule. Moving figures are simple demos: tap one to pause it, or use the video link for a real person.</p>
+ <p>Plan built from your InBody results (3 Jul, 10 Sep, 14 Dec 2026) and your old workout schedule. Moving figures are simple demos: tap one to pause it, or use the video link for a real person.</p>
 </div></div>
 <div id="tip" role="tooltip" hidden></div>
 <script>
@@ -1121,11 +1121,12 @@ function scrollToMissing(day){
 }
 
 /* ---------- InBody results ---------- */
-const IK="inbody-v1",IB=new Map(),PLAN0="2026-12-21";
+const IK="inbody-v1",IB=new Map(),PLAN0="2026-12-21",SEEDT=Date.parse("2026-12-16T00:00:00.000Z");
+const HIST=[{d:"2026-07-03",w:78.0,m:35.7,f:15.6,p:20.0},{d:"2026-09-10",w:76.6,m:35.4,f:null,p:19.8},{d:"2026-12-14",w:75.0,m:35.0,f:14.5,p:19.3}];
 const PACE=[[0,0],[21,.123],[35,.247],[49,.384],[63,.521],[119,1]];
 let BASE=null;
 function setBase(){const a=ibList().slice().reverse().filter(v=>v.w!=null&&v.p!=null);BASE=a.filter(v=>v.d<PLAN0).pop()||a[0]||null}
-function tgts(){if(!BASE||BASE.p<=13)return null;const gw=BASE.w*(1-BASE.p/100)/0.88;return PACE.map(([x,r])=>[addD(BASE.d,x),L(BASE.w,gw,r),L(BASE.p,12,r)])}
+function tgts(){if(!BASE||BASE.p<=13)return null;const gw=Math.round(BASE.w*(1-BASE.p/100)/0.88);return PACE.map(([x,r])=>[addD(BASE.d,x),L(BASE.w,gw,r),L(BASE.p,12,r)])}
 const TESTD=["2027-01-04","2027-01-18","2027-02-01","2027-02-15"];
 const kd=k=>{const [y,m,d]=k.split("-").map(Number);return Date.UTC(y,m-1,d)/DAY};
 function tgt(k){const T=tgts();if(!T)return null;const x=kd(k);if(x<=kd(T[0][0]))return null;
@@ -1134,6 +1135,7 @@ function tgt(k){const T=tgts();if(!T)return null;const x=kd(k);if(x<=kd(T[0][0])
 const okIB=v=>v&&typeof v==="object"&&typeof v.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(v.d);
 const cleanIB=v=>{const o={d:v.d,w:num(v.w),m:num(v.m),f:num(v.f),p:num(v.p),t:num(v.t)||0};if(v.del===true||[o.w,o.m,o.f,o.p].every(x=>x==null)){o.del=true;o.w=o.m=o.f=o.p=null}return o};
 try{const o=JSON.parse(localStorage.getItem(IK)||"{}");for(const k in o)if(okIB(o[k]))IB.set(k,cleanIB(o[k]))}catch(e){}
+for(const h of HIST)if(!IB.has(h.d))IB.set(h.d,{...h,t:SEEDT});
 const keepIB=()=>{try{localStorage.setItem(IK,JSON.stringify(Object.fromEntries(IB)))}catch(e){}};
 const sg=x=>(x>0.04?"+":x<-0.04?"−":"")+Math.abs(x).toFixed(1);
 const ibLine=v=>[v.w!=null&&v.w.toFixed(1)+" kg",v.m!=null&&"muscle "+v.m.toFixed(1)+" kg",v.f!=null&&"fat "+v.f.toFixed(1)+" kg",v.p!=null&&v.p.toFixed(1)+"% body fat"].filter(Boolean).join(" · ");
@@ -1510,7 +1512,7 @@ function renderIBCharts(){
  const P=ax("p",4,T?T.map(x=>x[2]):[]),Wd=ax("w",4,T?T.map(x=>x[1]):[]),M=ax("m",1,fl!=null?[fl]:[]);
  const gl=T?` with your goal line from ${T[0][2].toFixed(1)}% to 12% in April`:"";
  lineChart($("#c-p"),{title:"Body fat %",pts:pick("p"),dom:P.dom,ticks:P.ticks,tgt:T&&T.map(x=>[x[0],x[2]]),tlab:"Goal 12%",fmt:v=>v.toFixed(1)+"%",tgtAt:tAt(1),alt:"Body fat percent at each InBody test"+gl});
- lineChart($("#c-w"),{title:"Weight (kg)",pts:pick("w"),dom:Wd.dom,ticks:Wd.ticks,tgt:T&&T.map(x=>[x[0],x[1]]),tlab:T?"Goal "+T[T.length-1][1].toFixed(1):"",fmt:v=>v.toFixed(1)+" kg",tgtAt:tAt(0),alt:"Weight at each InBody test"+(T?`, with your goal line to ${T[T.length-1][1].toFixed(1)} kg in April`:"")});
+ lineChart($("#c-w"),{title:"Weight (kg)",pts:pick("w"),dom:Wd.dom,ticks:Wd.ticks,tgt:T&&T.map(x=>[x[0],x[1]]),tlab:T?"Goal "+(+T[T.length-1][1].toFixed(1)):"",fmt:v=>v.toFixed(1)+" kg",tgtAt:tAt(0),alt:"Weight at each InBody test"+(T?`, with your goal line to ${T[T.length-1][1].toFixed(1)} kg in April`:"")});
  lineChart($("#c-m"),{title:"Skeletal muscle (kg)",pts:pick("m"),dom:M.dom,ticks:M.ticks,floor:fl,tlab:fl!=null?"Min "+fl.toFixed(1):"",fmt:v=>v.toFixed(1)+" kg",alt:"Skeletal muscle mass at each InBody test"+(fl!=null?`, with a line at ${fl.toFixed(1)} kg to stay above`:"")});
 }
 function renderProgress(){renderTiles();renderCal();renderStr();renderVol();renderIBCharts();renderIB();renderGH();renderRemind()}
