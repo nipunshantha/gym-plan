@@ -215,16 +215,27 @@ section.sec{padding-top:clamp(26px,4vw,44px)}
 .vid:hover{text-decoration:underline}
 .log{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
 .last{margin:0 0 7px;font-size:15px;color:var(--mute)}
-.lr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.lr input{font:600 17px/1 Barlow,system-ui,sans-serif;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;padding:0 4px}
-.lr .w{width:66px}
-.lr .r{width:42px}
-.lr .u{margin-right:4px;color:var(--mute)}
-.lr .rs{display:flex;gap:6px}
-.log.done .lr input{border-color:var(--good)}
-.lr .okm{display:none;order:9;margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--good);color:#fff;font-weight:700;place-items:center}
-.log.done .lr .okm{display:grid}
-.log.miss .lr input:placeholder-shown{border-color:var(--acc);border-style:dashed}
+.wup{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 10px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:10px;font-size:14px}
+.wup[hidden]{display:none}
+.wup b{width:100%;font-size:13px;font-weight:600;color:var(--mute)}
+.wup span{background:var(--card);border:1px solid var(--line);padding:3px 8px;border-radius:7px;font-weight:600}
+.wup i{font-style:normal;color:var(--mute)}
+.tday{margin:-3px 0 8px;font-size:15px;font-weight:700;color:var(--s1)}
+.tday.up{color:var(--upt)}
+.tday:empty{display:none}
+.sets{display:grid;gap:6px}
+.sh,.srow{display:grid;grid-template-columns:22px minmax(0,1fr) 68px 50px 44px;gap:6px;align-items:center}
+.sh span{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.sh span:nth-child(3),.sh span:nth-child(4){text-align:center}
+.sn{font:700 15px/1 Barlow,system-ui,sans-serif;color:var(--mute);text-align:center}
+.pv{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow input{font:600 17px/1 Barlow,system-ui,sans-serif;height:44px;width:100%;min-width:0;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;padding:0 4px}
+.srow input::placeholder{color:var(--mute);opacity:.75}
+.ck{height:44px;width:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--mute);font:700 20px/1 system-ui,sans-serif;cursor:pointer;padding:0}
+.srow.ok .ck{background:var(--good);border-color:var(--good);color:#fff}
+.srow.ok input{border-color:var(--good)}
+.srow.skip{opacity:.4}
+.log.miss .srow:not(.ok):not(.skip) input:placeholder-shown{border-color:var(--acc);border-style:dashed}
 .cardio{margin-top:28px}
 .cwrap{display:grid;gap:8px}
 .cp{display:block;width:100%;height:auto}
@@ -931,15 +942,15 @@ function howHTML(b){
 }
 function exHTML(d,b,it,i){
  const e=EX[it.ex],tag=b.items.length>1?b.k+(i+1):b.k,uid=d.id+"-"+it.ex;
- let reps="";for(let j=0;j<it.s;j++)reps+=`<input class="r" type="text" inputmode="numeric" placeholder="${lo(it.r)}" aria-label="Set ${j+1} reps" autocomplete="off">`;
+ let rows="";for(let j=0;j<it.s;j++)rows+=`<div class="srow"><span class="sn">${j+1}</span><span class="pv"></span><input class="w" type="text" inputmode="decimal" placeholder="${e.bw?"+kg":e.as?"help":"kg"}" aria-label="Set ${j+1} ${e.as?"machine help":e.bw?"extra weight":"weight"} in kg" autocomplete="off"><input class="r" type="text" inputmode="numeric" placeholder="${lo(it.r)}" aria-label="Set ${j+1} reps" autocomplete="off"><button type="button" class="ck" aria-label="Set ${j+1} done: fill the suggestion">✓</button></div>`;
  return `<article class="ex" id="ex-${uid}"><div class="eh"><span class="tag">${tag}</span><h3>${e.n}</h3></div>
  <div class="fig"><svg class="fx" viewBox="0 0 240 170" data-ex="${it.ex}" role="img" aria-label="Moving demo: ${e.n}"></svg></div>
  <div class="rxrow">${mmap(e.mu)}<div class="rxi"><p class="rx"><b>${it.s} × ${it.r}</b><span class="chip" title="rest">${TIMER}${b.rest}</span></p><p class="mus">${e.m}</p></div></div>
  <ul class="cues">${e.cues.map(c=>`<li>${c}</li>`).join("")}</ul>
  ${it.start?`<p class="start"><b>Start:</b> ${it.start}</p>`:""}
  <div class="exf"><span>Busy? ${e.swap}</span><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.yt)}" target="_blank" rel="noopener">Video</a></div>
- <div class="log" data-ex="${it.ex}" data-day="${d.id}"><p class="last">Last: nothing logged yet</p>
- <div class="lr"><span class="okm" aria-hidden="true">✓</span><input class="w" type="text" inputmode="decimal" placeholder="${e.bw?"+kg":e.as?"help":"kg"}" aria-label="${e.as?"Machine help in kg":e.bw?"Extra weight in kg (optional)":"Weight in kg"}" autocomplete="off"><span class="u">kg</span><span class="rs">${reps}</span></div></div></article>`;
+ <div class="log" data-ex="${it.ex}" data-day="${d.id}"><div class="wup" hidden></div><p class="tday"></p>
+ <div class="sets"><div class="sh"><span>Set</span><span class="lh">Last</span><span>${e.bw?"+kg":e.as?"help":"kg"}</span><span>Reps</span><span></span></div>${rows}</div></div></article>`;
 }
 function warmHTML(){
  return `<div class="wu">${WARM.map(([k,n,r])=>`<figure><div class="fig"><svg class="fx" viewBox="${WX[k].vb||"0 0 240 170"}" data-ex="${k}" role="img" aria-label="Moving demo: ${n}"></svg></div><figcaption><b>${n}</b>${r}</figcaption></figure>`).join("")}
@@ -1049,20 +1060,60 @@ const LK="gymlog-v1",LOG=new Map();
 const num=v=>{if(v===null||v===undefined||v==="")return null;const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null};
 const day4=(x,d)=>{const s=schedOf(d);if(s&&ITEMS[s].some(it=>it.ex===x))return s;const f=DAYS.find(D=>ITEMS[D.id].some(it=>it.ex===x));return f?f.id:"lower"};
 const okv=v=>v&&typeof v==="object"&&typeof v.d==="string"&&/^\d{4}-\d\d-\d\d$/.test(v.d)&&typeof v.x==="string"&&Object.prototype.hasOwnProperty.call(EX,v.x);
-const clean=v=>({d:v.d,x:v.x,k:DAYIDS.includes(v.k)?v.k:day4(v.x,v.d),w:num(v.w),r:Array.isArray(v.r)?v.r.slice(0,6).map(num):[],t:num(v.t)||0});
-const isE=v=>v.w==null&&!v.r.some(n=>n!=null);
+const clean=v=>({d:v.d,x:v.x,k:DAYIDS.includes(v.k)?v.k:day4(v.x,v.d),w:num(v.w),ws:Array.isArray(v.ws)?v.ws.slice(0,6).map(num):[],r:Array.isArray(v.r)?v.r.slice(0,6).map(num):[],t:num(v.t)||0});
+const isE=v=>v.w==null&&!(v.ws||[]).some(n=>n!=null)&&!v.r.some(n=>n!=null);
+const WS=(v,i)=>v.ws&&v.ws.some(n=>n!=null)?(v.ws[i]??null):(v.r[i]!=null?v.w:null);
 try{const o=JSON.parse(localStorage.getItem(LK)||"{}");for(const k in o)if(okv(o[k])){const c=clean(o[k]);LOG.set(c.d+"_"+c.x,c)}}catch(e){}
 const keep=()=>{try{localStorage.setItem(LK,JSON.stringify(Object.fromEntries(LOG)))}catch(e){}};
 const wlab=v=>v.w==null?(EX[v.x].bw||EX[v.x].as?"body weight":"? kg"):(EX[v.x].as?"help ":"")+v.w+" kg";
-const fmtE=v=>wlab(v)+" × "+(v.r.filter(n=>n!=null).join(", ")||"?");
+function fmtE(v){
+ const e=EX[v.x],n=Math.max(v.r.length,(v.ws||[]).length),ws=[],rs=[];
+ for(let i=0;i<n;i++){if(v.r[i]==null&&WS(v,i)==null)continue;ws.push(WS(v,i));rs.push(v.r[i])}
+ if(!rs.length)return wlab(v)+" × ?";
+ const R=x=>x==null?"?":x;
+ if(ws.every(x=>x===ws[0]))return (ws[0]==null?(e.bw||e.as?"body weight":"? kg"):(e.as?"help ":"")+kg(ws[0])+" kg")+" × "+rs.map(R).join(", ");
+ return (e.as?"help ":"")+ws.map((w,i)=>(w==null?"?":kg(w))+"×"+R(rs[i])).join(", ")+" kg";
+}
 const nSets=(it,d)=>weekOf(d)===8?Math.ceil(it.s/2):it.s;
-function exDone(it,v,d){if(!it||!v||isE(v))return false;const e=EX[it.ex];if(!e.bw&&!e.as&&v.w==null)return false;for(let i=0;i<nSets(it,d);i++)if(v.r[i]==null)return false;return true}
+const setDone=(e,v,i)=>v.r[i]!=null&&(e.bw||e.as||WS(v,i)!=null);
+function exDone(it,v,d){if(!it||!v||isE(v))return false;const e=EX[it.ex];for(let i=0;i<nSets(it,d);i++)if(!setDone(e,v,i))return false;return true}
 function sessions(){
  const m=new Map();for(const v of LOG.values()){if(isE(v))continue;const id=v.d+"|"+v.k;if(!m.has(id))m.set(id,{d:v.d,k:v.k})}
  return [...m.values()].map(s=>{const its=ITEMS[s.k];return {...s,done:its.filter(it=>exDone(it,LOG.get(s.d+"_"+it.ex),s.d)).length,total:its.length}})
   .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:DI[a.k]-DI[b.k]);
 }
-function lastBefore(x,d){let b=null;for(const v of LOG.values())if(v.x===x&&v.d<d&&!isE(v)&&(!b||v.d>b.d))b=v;return b}
+function lastBefore(x,d,k){let b=null;for(const v of LOG.values())if(v.x===x&&(!k||v.k===k)&&v.d<d&&!isE(v)&&(!b||v.d>b.d))b=v;return b}
+const WUP={bench:3,rdl:4,legPress:3,dbShoulder:2,pulldown:1,inclineDb:1,csRow:1,inclineSmith:1};
+const DBX=new Set(["inclineDb","dbShoulder","hammer","latRaise"]),BARX=new Set(["bench","rdl"]);
+const INC=x=>({legPress:5,rdl:5,calf:5})[x]||(DBX.has(x)?2:2.5);
+const hiR=r=>{const m=String(r).match(/\d+/g)||[];return +m[m.length-1]||0};
+const kg=v=>String(+v.toFixed(2));
+function warmSteps(x,w){
+ const n=WUP[x];if(!n||!w||w<=0)return null;const st=DBX.has(x)?2:2.5;
+ const P={1:[[.6,6]],2:[[.5,8],[.75,3]],3:[[.4,10],[.6,5],[.8,3]],4:[[.4,8],[.6,5],[.75,3],[.9,1]]}[n];
+ const out=[];for(const [p,r] of P){let v=Math.round(w*p/st)*st;if(BARX.has(x)&&!out.length)v=20;else if(BARX.has(x))v=Math.max(20,v);else v=Math.max(st,v);
+  if(v<w&&(!out.length||v>out[out.length-1][0]))out.push([v,r])}
+ return out.length?out:null}
+function plan(it,prev,d){
+ const e=EX[it.ex],ns=nSets(it,d),hi=hiR(it.r),L=+lo(it.r)||null,n=it.s,dl=weekOf(d)===8;
+ if(!prev||!prev.r.some(x=>x!=null))return {t:e.bw?`Today: ${it.r} reps each set`:e.as?`Today: pick help so you get ${it.r} reps`:`Today: pick a weight for ${it.r} reps`,kg:Array(n).fill(null),r:Array(n).fill(L)};
+ const pw=[...Array(n)].map((_,i)=>WS(prev,i)),pr=prev.r.slice(0,n);
+ let lw=null;for(let i=0;i<n;i++){if(pw[i]!=null)lw=pw[i];else pw[i]=lw}
+ const fw=pw.find(x=>x!=null)??null;for(let i=0;i<n;i++)if(pw[i]==null)pw[i]=fw;
+ while(pr.length<n)pr.push(null);
+ const all=pr.slice(0,ns).every(x=>x!=null&&x>=hi),same=pw.every(x=>x===pw[0]),got=pr.filter(x=>x!=null);
+ const W=x=>(e.as?"help ":"")+kg(x)+" kg";
+ if(dl)return {t:`Deload: same weight, ${ns} sets only`,kg:pw,r:pr.map(x=>x??L)};
+ if(all&&e.bw)return {t:`Today: ${hi}+ every set · go slower or hold a weight`,kg:pw,r:Array(n).fill(hi),up:1};
+ if(all&&fw!=null){const st=e.as?-5:INC(it.ex),nk=pw.map(x=>x==null?null:Math.max(0,x+st));
+  return {t:same?`Today: ${W(nk[0])} · all sets hit ${hi}, ${e.as?"less help":"add weight"}`:`Today: ${e.as?"5 kg less help":"+"+kg(st)+" kg"} on each set`,kg:nk,r:Array(n).fill(L),up:1}}
+ return {t:"Today: "+(fw==null?"":same?W(fw)+" · ":"same weights · ")+"beat "+got.join(", "),kg:pw,r:pr.map(x=>x??L)};
+}
+function paintWarm(box,w){
+ const s=warmSteps(box.dataset.ex,w),el=box.querySelector(".wup");
+ if(!s){el.hidden=true;el.innerHTML="";return}
+ el.hidden=false;el.innerHTML="<b>Warm-up · don't log</b>"+s.map(([v,r])=>`<span>${kg(v)} × ${r}</span>`).join("<i>→</i>");
+}
 const LD={};
 function defDate(day){const t=dkey();if(sessions().some(s=>s.d===t&&s.k===day))return t;const s=lastSched(day,t);return s>=SK?s:t}
 function fillDay(day){
@@ -1071,25 +1122,49 @@ function fillDay(day){
  v.querySelector(".ld").value=d;
  v.querySelector(".ldt").innerHTML=esc(fmtK(d))+(d===tk?' <span class="tdy">today</span>':"");
  v.querySelectorAll(".log").forEach(box=>{
-  const x=box.dataset.ex,it=ITEMS[day].find(i=>i.ex===x),cur=LOG.get(d+"_"+x),prev=lastBefore(x,d);
-  box.querySelector(".last").textContent=prev?`Last · ${fmtK(prev.d)}: ${fmtE(prev)}`:"Last: nothing logged yet";
-  if(!box.contains(document.activeElement)){
-   box.querySelector(".w").value=cur&&cur.w!=null?cur.w:"";
-   box.querySelectorAll(".r").forEach((r,i)=>{r.value=cur&&cur.r[i]!=null?cur.r[i]:""});
-  }
+  const x=box.dataset.ex,it=ITEMS[day].find(i=>i.ex===x),cur=LOG.get(d+"_"+x),prev=lastBefore(x,d,day);
+  const p=plan(it,prev,d),td=box.querySelector(".tday");td.textContent=p.t;td.classList.toggle("up",!!p.up);box._p=p;
+  const e=EX[x],ns=nSets(it,d),pv=[...Array(it.s)].map((_,i)=>prev&&(prev.r[i]!=null||WS(prev,i)!=null)?(e.bw&&WS(prev,i)==null?"":(WS(prev,i)==null?"?":kg(WS(prev,i))))+(prev.r[i]!=null?"×"+prev.r[i]:""):"–");
+  box.querySelector(".lh").textContent=prev?fmtK(prev.d).replace(/^\w+ /,""):"Last";
+  box.querySelectorAll(".srow").forEach((row,i)=>{row.querySelector(".pv").textContent=pv[i];row.classList.toggle("skip",i>=ns);
+   if(!box.contains(document.activeElement)){row.querySelector(".w").value=cur&&WS(cur,i)!=null?kg(WS(cur,i)):"";row.querySelector(".r").value=cur&&cur.r[i]!=null?cur.r[i]:""}});
+  phSets(box);
   const done=exDone(it,cur,d);box.classList.toggle("done",done);box.classList.toggle("miss",past&&any&&!done);
  });
  renderDayRemind(day);
 }
 const CH={};let uiT=0;
 function changed(kind,d){CH[kind]=d;sched();clearTimeout(uiT);uiT=setTimeout(()=>{renderRemind();if(cur==="progress")renderProgress()},500)}
+function phSets(box){
+ const p=box._p||{kg:[],r:[]},e=EX[box.dataset.ex];
+ box.querySelectorAll(".srow").forEach((row,i)=>{const w=row.querySelector(".w"),r=row.querySelector(".r"),sw=p.kg[i]??null;
+  w.placeholder=sw!=null?kg(sw):(e.bw?"+kg":e.as?"help":"kg");
+  r.placeholder=p.r[i]!=null?p.r[i]:lo(ITEMS[box.dataset.day].find(t=>t.ex===box.dataset.ex).r);
+  const dn=num(r.value)!=null&&(e.bw||e.as||num(w.value)!=null);row.classList.toggle("ok",dn);
+  row.querySelector(".ck").setAttribute("aria-label",dn?`Set ${i+1} done. Tap to clear`:`Set ${i+1}: fill the suggestion`)});
+ const f=box.querySelector(".srow .w");paintWarm(box,num(f.value)??num(f.placeholder));
+}
+function saveBox(box){
+ const x=box.dataset.ex,k=box.dataset.day,d=LD[k]||(LD[k]=defDate(k)),id=d+"_"+x;
+ const rows=[...box.querySelectorAll(".srow")],ws=rows.map(r=>num(r.querySelector(".w").value)),r=rows.map(r=>num(r.querySelector(".r").value));
+ const kw=ws.filter(n=>n!=null),w=kw.length?Math.max(...kw):null;
+ LOG.set(id,{d,x,k,w,ws,r,t:Date.now()});
+ keep();changed("log",d);phSets(box);
+ const done=exDone(ITEMS[k].find(i=>i.ex===x),LOG.get(id),d);box.classList.toggle("done",done);if(done)box.classList.remove("miss");
+}
 document.addEventListener("input",ev=>{
  const box=ev.target.closest&&ev.target.closest(".log");if(!box)return;
- const x=box.dataset.ex,k=box.dataset.day,d=LD[k]||(LD[k]=defDate(k)),id=d+"_"+x;
- const w=num(box.querySelector(".w").value),r=[...box.querySelectorAll(".r")].map(i=>num(i.value));
- LOG.set(id,{d,x,k,w,r,t:Date.now()});
- keep();changed("log",d);
- const done=exDone(ITEMS[k].find(i=>i.ex===x),LOG.get(id),d);box.classList.toggle("done",done);if(done)box.classList.remove("miss");
+ saveBox(box);
+});
+document.addEventListener("click",ev=>{
+ const b=ev.target.closest&&ev.target.closest(".ck");if(!b)return;
+ const row=b.closest(".srow"),box=b.closest(".log"),w=row.querySelector(".w"),r=row.querySelector(".r"),e=EX[box.dataset.ex];
+ if(row.classList.contains("ok")){w.value="";r.value="";saveBox(box);return}
+ if(w.value===""&&num(w.placeholder)!=null)w.value=w.placeholder;
+ if(r.value===""&&num(r.placeholder)!=null)r.value=r.placeholder;
+ if(!e.bw&&!e.as&&num(w.value)==null){w.focus();return}
+ if(num(r.value)==null){r.focus();return}
+ saveBox(box);
 });
 document.addEventListener("change",ev=>{
  const i=ev.target;if(!i.classList||!i.classList.contains("ld"))return;
@@ -1190,7 +1265,7 @@ $("#iblist").addEventListener("click",ev=>{
 });
 
 /* ---------- CSV files ---------- */
-const W_HEAD="date,workout,exercise,name,kg,set1,set2,set3,set4,updated",I_HEAD="date,weight_kg,muscle_kg,fat_kg,body_fat_pct,updated";
+const W_HEAD="date,workout,exercise,name,kg,set1,set2,set3,set4,kg1,kg2,kg3,kg4,updated",I_HEAD="date,weight_kg,muscle_kg,fat_kg,body_fat_pct,updated";
 const XTRA={w:[],i:[]};
 const fnum=n=>n==null?"":String(n);
 const f1=n=>n==null?"":n.toFixed(1);
@@ -1213,19 +1288,19 @@ const rawRow=(head,o)=>head.split(",").map(k=>csvq(o[k]??"")).join(",");
 function logCSV(){
  const now=Date.now(),rows=[...LOG.values()].filter(v=>!isE(v)||now-v.t<14*DAY)
   .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(DI[a.k]-DI[b.k])||((ORD[a.x]??999)-(ORD[b.x]??999)));
- const lines=rows.map(v=>[v.d,v.k,v.x,EX[v.x].n,fnum(v.w),fnum(v.r[0]),fnum(v.r[1]),fnum(v.r[2]),fnum(v.r[3]),iso(v.t)].map(csvq).join(",")).concat(XTRA.w);
+ const lines=rows.map(v=>[v.d,v.k,v.x,EX[v.x].n,fnum(v.w),fnum(v.r[0]),fnum(v.r[1]),fnum(v.r[2]),fnum(v.r[3]),fnum((v.ws||[])[0]),fnum((v.ws||[])[1]),fnum((v.ws||[])[2]),fnum((v.ws||[])[3]),iso(v.t)].map(csvq).join(",")).concat(XTRA.w);
  return W_HEAD+"\n"+lines.map(l=>l+"\n").join("");
 }
 function ibCSV(){
  const rows=[...IB.values()].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
  return I_HEAD+"\n"+rows.map(v=>[v.d,f1(v.w),f1(v.m),f1(v.f),f1(v.p),iso(v.t)].join(",")+"\n").join("")+XTRA.i.map(l=>l+"\n").join("");
 }
-const sameE=(a,b)=>a.t===b.t&&a.k===b.k&&a.w===b.w&&[0,1,2,3,4,5].every(i=>(a.r[i]??null)===(b.r[i]??null));
+const sameE=(a,b)=>a.t===b.t&&a.k===b.k&&a.w===b.w&&[0,1,2,3,4,5].every(i=>(a.r[i]??null)===(b.r[i]??null)&&((a.ws||[])[i]??null)===((b.ws||[])[i]??null));
 const sameI=(a,b)=>a.t===b.t&&a.w===b.w&&a.m===b.m&&a.f===b.f&&a.p===b.p&&!!a.del===!!b.del;
 function mergeLog(text){
  let ch=false;XTRA.w=[];
  for(const o of parseCSV(text)){
-  const v={d:o.date,x:o.exercise,k:o.workout,w:o.kg,r:[o.set1,o.set2,o.set3,o.set4],t:Date.parse(o.updated)||0};
+  const v={d:o.date,x:o.exercise,k:o.workout,w:o.kg,ws:[o.kg1,o.kg2,o.kg3,o.kg4],r:[o.set1,o.set2,o.set3,o.set4],t:Date.parse(o.updated)||0};
   if(!okv(v)){if(Object.values(o).some(s=>s!==""))XTRA.w.push(rawRow(W_HEAD,o));continue}
   const c=clean(v),id=c.d+"_"+c.x,l=LOG.get(id);
   if(!l||c.t>=l.t&&!sameE(l,c)){LOG.set(id,c);ch=true}
@@ -1414,7 +1489,7 @@ function strData(){
   if(isE(v))continue;const e=EX[v.x],reps=v.r.filter(n=>n!=null&&n>0);if(!reps.length)continue;
   let val,lab;
   if(e.bw||e.as){val=Math.max(...reps);lab=`${val} reps`+(e.as&&v.w!=null?` · help ${v.w} kg`:"")}
-  else{if(v.w==null||v.w<=0)continue;let b=0,br=0;for(const n of reps){const x=v.w*(1+n/30);if(x>b){b=x;br=n}}val=b;lab=`${v.w} kg × ${br}`}
+  else{let b=0,br=0,bw=0;v.r.forEach((n,i)=>{const w=WS(v,i);if(n==null||n<=0||w==null||w<=0)return;const x=w*(1+n/30);if(x>b){b=x;br=n;bw=w}});if(!b)continue;val=b;lab=`${kg(bw)} kg × ${br}`}
   if(!m.has(v.x))m.set(v.x,[]);m.get(v.x).push({d:v.d,val,lab});
  }
  for(const a of m.values())a.sort((p,q)=>p.d<q.d?-1:1);
@@ -1446,7 +1521,7 @@ const niceMax=v=>{const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n
 const fmtT=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 function renderVol(){
  const t=dkey(),wk=weekOf(t),ton=Array(8).fill(0),cnt=Array(8).fill(0);
- for(const v of LOG.values()){if(isE(v)||v.w==null)continue;const e=EX[v.x];if(e.bw||e.as)continue;const w=weekOf(v.d);if(w<1||w>8)continue;ton[w-1]+=v.w*v.r.reduce((a,n)=>a+(n||0),0)}
+ for(const v of LOG.values()){if(isE(v))continue;const e=EX[v.x];if(e.bw||e.as)continue;const w=weekOf(v.d);if(w<1||w>8)continue;ton[w-1]+=v.r.reduce((a,n,i)=>a+(n||0)*(WS(v,i)||0),0)}
  for(const s of sessions()){const w=weekOf(s.d);if(w>=1&&w<=8)cnt[w-1]++}
  const T=ton.map(x=>x/1000),mx=Math.max(...T),el=$("#vol");
  const rng=i=>{const ws=addD(SK,i*7);return `${fmtS(ws)}–${fmtS(addD(ws,6))}`};
